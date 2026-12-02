@@ -1,4 +1,5 @@
 import {PermissionsAndroid, Platform} from 'react-native';
+import {getApp} from '@react-native-firebase/app';
 import {
   getMessaging,
   getToken,
@@ -62,7 +63,7 @@ class PushFirebase {
 
   /** Campos do usuário a gravar no servidor no logout, para este aparelho parar de receber push. */
   dadosRemocaoRegistro() {
-    return {fcm_token: null};
+    return {fcm_token: null, fcm_project_id: null};
   }
 
   /** Url da notificação que abriu o app a partir do estado fechado (null se o app abriu normalmente). */
@@ -107,9 +108,12 @@ class PushFirebase {
     };
   }
 
+  /** fcm_project_id: projeto Firebase deste app (google-services.json / GoogleService-Info.plist). O token só vale
+   * nesse projeto; o servidor usa ele para escolher a credencial de envio (a do parceiro ou a padrão do sistema). */
   _montarDadosRegistro(fcmToken) {
     return {
       fcm_token: fcmToken,
+      fcm_project_id: getApp().options.projectId,
       onesignal_player_id: null,
       onesignal_app_id: null,
     };
